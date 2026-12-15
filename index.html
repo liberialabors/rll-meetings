@@ -137,10 +137,12 @@ function loginView() {
   $('#app').innerHTML = `<div class="login">${LOGO('')}<h2>LivingSeed Meetings</h2>
     <p style="color:var(--mute)">Sign in with your phone number and PIN.</p>
     <label for="ph">Phone number</label><input id="ph" inputmode="tel" autocomplete="username">
-    <label for="pn">PIN</label><div class="row" style="flex-wrap:nowrap"><input id="pn" type="password" inputmode="numeric" autocomplete="current-password"><button class="g" id="sh" type="button">Show</button></div>
+    <label for="pn">PIN</label><input id="pn" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" style="display:block;width:100%">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:var(--mute)"><span id="pc">Nothing typed yet</span><button class="g" id="sh" type="button">Show PIN</button></div>
     <div class="err" id="le"></div><button class="b" id="go" style="width:100%">Sign in</button>
     <p style="color:var(--mute);font-size:14px;margin-top:14px">Lost your PIN? Ask your center leader or the national office to reset it. Please keep your PIN private.</p></div>`;
-  $('#sh').onclick = () => { const p = $('#pn'), s = p.type === 'password'; p.type = s ? 'text' : 'password'; $('#sh').textContent = s ? 'Hide' : 'Show'; };
+  $('#sh').onclick = () => { const p = $('#pn'), s = p.type === 'password'; p.type = s ? 'text' : 'password'; $('#sh').textContent = s ? 'Hide PIN' : 'Show PIN'; };
+  $('#pn').oninput = () => { const n = $('#pn').value.length; $('#pc').textContent = n ? n + (n === 1 ? ' character typed' : ' characters typed') : 'Nothing typed yet'; };
   const go = async () => {
     $('#le').textContent = '';
     try {
@@ -149,7 +151,7 @@ function loginView() {
       render(); if (S.me.mustChangePin) pinDialog(true);
     } catch (e) { $('#le').textContent = e.message; }
   };
-  $('#go').onclick = go; $('#pn').onkeydown = e => e.key === 'Enter' && go();
+  $('#go').onclick = go; $('#pn').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
 }
 
 function dialog(html, onOpen) { const d = $('#dlg'); d.innerHTML = html; d.showModal(); onOpen && onOpen(d); return d; }
